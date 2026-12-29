@@ -27,9 +27,9 @@ object EnemyPool {
         maxHp = 28,
         currentHp = 28,
         moveset = listOf(
-            EnemyIntent.Attack(6),
             EnemyIntent.Attack(4),
-            EnemyIntent.Attack(9)
+            EnemyIntent.Attack(6),
+            EnemyIntent.Attack(8)
         )
     )
 
@@ -45,5 +45,52 @@ object EnemyPool {
         )
     )
 
-    fun all(): List<Enemy> = listOf(goblin(), skeleton(), slime())
+    fun darkMage(): Enemy = Enemy(
+        id = UUID.randomUUID().toString(),
+        name = "Dark Mage",
+        maxHp = 18,
+        currentHp = 18,
+        moveset = listOf(
+            EnemyIntent.Attack(3),
+            EnemyIntent.Attack(11),
+            EnemyIntent.Block(2)
+        )
+    )
+
+    fun stoneGolem(): Enemy = Enemy(
+        id = UUID.randomUUID().toString(),
+        name = "Stone Golem",
+        maxHp = 45,
+        currentHp = 45,
+        moveset = listOf(
+            EnemyIntent.Attack(6),
+            EnemyIntent.Block(8),
+            EnemyIntent.Block(5)
+        )
+    )
+
+    const val BOSS_NAME = "Boss Hector"
+
+    fun boss(): Enemy = Enemy(
+        id = UUID.randomUUID().toString(),
+        name = BOSS_NAME,
+        maxHp = 80,
+        currentHp = 80,
+        moveset = listOf(
+            EnemyIntent.Attack(6),
+            EnemyIntent.Attack(7),
+            EnemyIntent.Buff(description = "Урон от атак +${Enemy.ATTACK_BUFF}")
+        )
+    )
+
+    /** Used when loading a save. The boss is not part of [all]. */
+    fun byName(name: String): Enemy = (all() + boss()).first { it.name == name }
+
+    fun all(): List<Enemy> = listOf(
+        goblin(),
+        skeleton(),
+        slime(),
+        darkMage(),
+        stoneGolem()
+    )
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun MainMenuScreen(
+    hasSave: Boolean = false,
     onPlay: () -> Unit,
     onSettings: () -> Unit,
     onAbout: () -> Unit
@@ -35,7 +36,7 @@ fun MainMenuScreen(
         Spacer(modifier = Modifier.height(48.dp))
 
         Button(onClick = onPlay) {
-            Text("Играть")
+            Text(if (hasSave) "Продолжить" else "Играть")
         }
         Spacer(modifier = Modifier.height(12.dp))
         Button(onClick = onSettings) {

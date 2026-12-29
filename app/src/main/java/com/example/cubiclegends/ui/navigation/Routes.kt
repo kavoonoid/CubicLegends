@@ -10,5 +10,6 @@ object Routes {
     const val CHARACTER_SELECT = "character_select"
     const val DUNGEON = "dungeon"
     const val BATTLE = "battle"
+    const val BATTLE_SETTINGS = "battle_settings"
     const val REWARD = "reward"
 }

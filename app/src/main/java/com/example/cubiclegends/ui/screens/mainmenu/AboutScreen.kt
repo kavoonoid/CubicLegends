@@ -19,8 +19,16 @@ fun AboutScreen(onBack: () -> Unit) {
             .padding(24.dp)
     ) {
         Text(
-            text = "Об авторе (скоро)",
-            modifier = Modifier.align(Alignment.Center)
+            text = "Программист, художник, звукорежиссер, тестер:",
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(bottom = 40.dp)
+        )
+        Text(
+            text = "Иван Максимов",
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(top = 40.dp)
         )
         Button(
             onClick = onBack,

@@ -19,7 +19,7 @@ import java.util.Random
 class BattleEngine(
     private val diceRoller: DiceRoller = DiceRoller(),
     private val effectApplier: EffectApplier = EffectApplier(),
-    private val random: Random = Random()
+    private val random: Random = Random(),
 ) {
     private val handSize = 6
 
@@ -33,7 +33,7 @@ class BattleEngine(
 
         return BattleState(
             hero = hero.clearBlock(),
-            enemy = enemy.withIntent(pickIntent(enemy)),
+            enemy = enemy.nextIntent(),
             drawPile = draw,
             discardPile = discard,
             hand = hand,
@@ -118,7 +118,7 @@ class BattleEngine(
 
         return current.copy(
             hero = current.hero.clearBlock(),
-            enemy = current.enemy.withIntent(pickIntent(current.enemy)),
+            enemy = current.enemy.nextIntent(),
             drawPile = newDraw,
             discardPile = newDiscardAfterDraw,
             hand = newHand,
@@ -131,17 +131,20 @@ class BattleEngine(
     private fun resolveEnemyIntent(state: BattleState): BattleState {
         val intent = state.enemy.currentIntent
         var hero = state.hero
-        var enemy = state.enemy
+        // Block from the previous enemy turn expires
+        var enemy = state.enemy.clearBlock()
         val messages = mutableListOf<String>()
 
         when (intent) {
             is EnemyIntent.Attack -> {
                 val before = hero.currentHp
-                hero = hero.takeDamage(intent.damage)
+                val damage = intent.damage + enemy.attackBonus
+                hero = hero.takeDamage(damage)
                 val dealt = before - hero.currentHp
-                messages += "${enemy.name} attacks for ${intent.damage} (you took $dealt)"
+                messages += "${enemy.name} attacks for $damage (you took $dealt)"
             }
             is EnemyIntent.Block -> {
+                enemy = enemy.addBlock(intent.amount)
                 messages += "${enemy.name} prepares block ${intent.amount}"
             }
             is EnemyIntent.Heal -> {
@@ -149,6 +152,7 @@ class BattleEngine(
                 messages += "${enemy.name} heals for ${intent.amount}"
             }
             is EnemyIntent.Buff -> {
+                enemy = enemy.buffAttack()
                 messages += "${enemy.name}: ${intent.description}"
             }
             EnemyIntent.Unknown -> {
@@ -175,10 +179,5 @@ class BattleEngine(
             )
             else -> newState
         }
-    }
-
-    private fun pickIntent(enemy: Enemy): EnemyIntent {
-        if (enemy.moveset.isEmpty()) return EnemyIntent.Unknown
-        return enemy.moveset[random.nextInt(enemy.moveset.size)]
     }
 }
